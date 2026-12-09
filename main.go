@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/compilyator/VNTU_GoLang/labs/Lab2Data/f1laps"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer"
 )
 
 func main() {
@@ -63,125 +64,57 @@ func main() {
 		fmt.Println("Помилка: отримано неправильну кількість кіл.")
 		return
 	}
-	for _, v := range values {
-		if v < 60000 || v > 180000 {
-			fmt.Println("Помилка: час кола має бути від 60000 до 180000 мс.")
-			return
-		}
+	series, err := analyzer.NewLapSeries(driver, values)
+	if err != nil {
+		fmt.Println("Помилка:", err)
+		return
 	}
 
-	fmt.Println("\nПілот:", driver)
-	fmt.Println("Кількість кіл:", count)
-	fmt.Println("Час кіл, мс:", values)
-
-	// Шукаємо мінімум, максимум і суму.
-	min := values[0]
-	max := values[0]
-	sum := 0
-
-	for _, v := range values {
-		if v < min {
-			min = v
-		}
-		if v > max {
-			max = v
-		}
-		sum += v
+	report, err := series.Analyze()
+	if err != nil {
+		fmt.Println("Помилка:", err)
+		return
 	}
 
-	// Перетворюємо числа на float64, щоб середнє могло бути дробовим.
-	avg := float64(sum) / float64(len(values))
+	fmt.Println("\nПілот:", report.Driver)
+	fmt.Println("Кількість кіл:", len(report.Times))
+	fmt.Println("Час кіл, мс:", report.Times)
 
-	categoryCounts := make(map[string]int)
 	categoryColors := map[string]string{
-		"Дуже швидке": green,
-		"Швидке":      blue,
-		"Середнє":     yellow,
-		"Повільне":    red,
+		analyzer.VeryFast: green,
+		analyzer.Fast:     blue,
+		analyzer.Medium:   yellow,
+		analyzer.Slow:     red,
 	}
 
 	fmt.Println("\nРезультат кожного кола")
-	for i, v := range values {
-		category := lapCategory(v)
-		categoryCounts[category]++
-		fmt.Printf("%d. %s%d мс — %s%s\n", i+1, categoryColors[category], v, category, reset)
+	for i, time := range report.Times {
+		category := time.Category()
+		fmt.Printf("%d. %s%d мс — %s%s\n", i+1, categoryColors[category], time, category, reset)
 	}
 
-	fmt.Printf("\nСумарний час: %d мс\n", sum)
-	fmt.Printf("Найшвидше коло: %d мс\n", min)
-	fmt.Printf("Найповільніше коло: %d мс\n", max)
-	fmt.Printf("Середній час: %.2f мс\n", avg)
+	fmt.Printf("\nСумарний час: %d мс\n", report.Stats.Sum)
+	fmt.Printf("Найшвидше коло: %d мс\n", report.Stats.Min)
+	fmt.Printf("Найповільніше коло: %d мс\n", report.Stats.Max)
+	fmt.Printf("Середній час: %.2f мс\n", report.Stats.Average)
 
 	fmt.Println("\nКількість кіл за категоріями")
-	categoryOrder := []string{"Дуже швидке", "Швидке", "Середнє", "Повільне"}
-	for _, category := range categoryOrder {
-		fmt.Printf("%s%s: %d%s\n", categoryColors[category], category, categoryCounts[category], reset)
+	for _, category := range report.Categories {
+		fmt.Printf("%s%s: %d%s\n", categoryColors[category.Name], category.Name, category.Count, reset)
 	}
 
-	nestedCount := countRepeatsNested(values)
-	mapCount, frequencies := countRepeatsMap(values)
 	fmt.Println("\nПовторювані значення")
-	fmt.Println("Повторні входження за вкладеними циклами:", nestedCount)
-	fmt.Println("Повторні входження за map:", mapCount)
-	if nestedCount != mapCount {
-		fmt.Println("Помилка: способи підрахунку повторів дали різні результати.")
-		return
-	}
-	if mapCount == 0 {
+	fmt.Println("Повторні входження за вкладеними циклами:", report.NestedRepeats)
+	fmt.Println("Повторні входження за map:", report.MapRepeats)
+	if len(report.Repeats) == 0 {
 		fmt.Println("Повторів немає.")
 	}
-	shown := make(map[int]bool)
-	for _, v := range values {
-		if frequencies[v] > 1 && !shown[v] {
-			fmt.Printf("%d мс — кількість появ: %d\n", v, frequencies[v])
-			shown[v] = true
-		}
+	for _, repeat := range report.Repeats {
+		fmt.Printf("%d мс — кількість появ: %d\n", repeat.Time, repeat.Count)
 	}
 
 	fmt.Println("\nЧас кіл у хвилинах, секундах і мілісекундах")
-	for i, v := range values {
-		minutes := v / 60000
-		seconds := (v % 60000) / 1000
-		milliseconds := v % 1000
-		fmt.Printf("%d. %02d:%02d.%03d\n", i+1, minutes, seconds, milliseconds)
+	for i, time := range report.Times {
+		fmt.Printf("%d. %s\n", i+1, time.Clock())
 	}
-}
-
-func lapCategory(time int) string {
-	switch {
-	case time < 80000:
-		return "Дуже швидке"
-	case time < 100000:
-		return "Швидке"
-	case time < 130000:
-		return "Середнє"
-	default:
-		return "Повільне"
-	}
-}
-
-func countRepeatsNested(values []int) int {
-	repeats := 0
-	for i, value := range values {
-		for j := 0; j < i; j++ {
-			if values[j] == value {
-				repeats++
-				// Це входження вже враховано.
-				break
-			}
-		}
-	}
-	return repeats
-}
-
-func countRepeatsMap(values []int) (int, map[int]int) {
-	repeats := 0
-	frequencies := make(map[int]int)
-	for _, value := range values {
-		frequencies[value]++
-		if frequencies[value] > 1 {
-			repeats++
-		}
-	}
-	return repeats, frequencies
 }
