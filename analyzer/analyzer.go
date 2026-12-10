@@ -29,10 +29,18 @@ func (t LapTime) Category() string {
 }
 
 func (t LapTime) Clock() string {
+	if t > 180000 {
+		return "перевищення часу"
+	}
 	minutes := t / 60000
 	seconds := (t % 60000) / 1000
 	milliseconds := t % 1000
 	return fmt.Sprintf("%02d:%02d.%03d", minutes, seconds, milliseconds)
+}
+
+// String дозволяє fmt.Print / fmt.Printf("%v") автоматично виводити відформатований час.
+func (t LapTime) String() string {
+	return t.Clock()
 }
 
 // LapSeries зберігає перевірені дані одного пілота.

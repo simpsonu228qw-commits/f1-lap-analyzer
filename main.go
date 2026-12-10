@@ -134,19 +134,19 @@ func fail(out io.Writer, code int, message string) int {
 func printReport(out io.Writer, report analyzer.Report, useColor bool) {
 	fmt.Fprintln(out, "Пілот:", report.Driver)
 	fmt.Fprintln(out, "Кількість кіл:", len(report.Times))
-	fmt.Fprintln(out, "Час кіл, мс:", report.Times)
+	fmt.Fprintln(out, "Час кіл:", report.Times)
 
 	fmt.Fprintln(out, "\nРезультат кожного кола")
 	for i, time := range report.Times {
 		category := time.Category()
-		line := fmt.Sprintf("%d мс (%s) — %s", time, time.Clock(), category)
+		line := fmt.Sprintf("%s – %s", time.Clock(), category)
 		fmt.Fprintf(out, "%d. %s\n", i+1, paint(line, category, useColor))
 	}
 
-	fmt.Fprintf(out, "\nСумарний час: %d мс\n", report.Stats.Sum)
-	fmt.Fprintf(out, "Найшвидше коло: %d мс\n", report.Stats.Min)
-	fmt.Fprintf(out, "Найповільніше коло: %d мс\n", report.Stats.Max)
-	fmt.Fprintf(out, "Середній час: %.2f мс\n", report.Stats.Average)
+	fmt.Fprintf(out, "\nСумарний час: %s\n", analyzer.LapTime(report.Stats.Sum).Clock())
+	fmt.Fprintf(out, "Найшвидше коло: %s\n", report.Stats.Min.Clock())
+	fmt.Fprintf(out, "Найповільніше коло: %s\n", report.Stats.Max.Clock())
+	fmt.Fprintf(out, "Середній час: %s\n", analyzer.LapTime(report.Stats.Average).Clock())
 
 	fmt.Fprintln(out, "\nКількість кіл за категоріями")
 	for _, category := range report.Categories {
@@ -161,7 +161,7 @@ func printReport(out io.Writer, report analyzer.Report, useColor bool) {
 		fmt.Fprintln(out, "Повторів немає.")
 	}
 	for _, repeat := range report.Repeats {
-		fmt.Fprintf(out, "%d мс — кількість появ: %d\n", repeat.Time, repeat.Count)
+		fmt.Fprintf(out, "%s – кількість появ: %d\n", repeat.Time.Clock(), repeat.Count)
 	}
 }
 
