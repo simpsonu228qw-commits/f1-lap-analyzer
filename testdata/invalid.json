@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "variant": 17,
+  "driver": "Max",
+  "unit": "ms",
+  "source": "generator",
+  "obtainedAt": "2026-09-21T12:00:00Z",
+  "values": [59999, 80000, 100000, 130000, 180000]
+}

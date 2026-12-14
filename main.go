@@ -1,20 +1,21 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
 	"os"
-	"strings"
-	"unicode"
-	"unicode/utf8"
+	"time"
 
 	"github.com/compilyator/VNTU_GoLang/labs/Lab2Data/f1laps"
 	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/dataset"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/report"
 )
 
 const appName = "f1-lap-analyzer"
-const appVersion = "0.3.0"
+const appVersion = "0.4.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -50,80 +51,103 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func printAnalyzeHelp(out io.Writer) {
-	fmt.Fprintln(out, "analyze --count 5 --subject \"Max\" [--seed 42] [--no-color]")
-	fmt.Fprintln(out, "  --count     кількість кіл від 5 до 100")
-	fmt.Fprintln(out, "  --subject   ім'я або ідентифікатор пілота до 100 символів")
-	fmt.Fprintln(out, "  --seed      початкове число для повторюваної генерації")
-	fmt.Fprintln(out, "  --no-color  вимкнути ANSI-кольори")
-}
-
 func runAnalyze(args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("analyze", flag.ContinueOnError)
-	flags.SetOutput(io.Discard)
-	count := flags.Int("count", 0, "кількість кіл")
-	subject := flags.String("subject", "", "ім'я або ідентифікатор пілота")
-	seed := flags.Int64("seed", 0, "початкове число генератора")
-	noColor := flags.Bool("no-color", false, "вимкнути кольори")
-
-	err := flags.Parse(args)
+	opts, err := parseOptions(args)
 	if err == flag.ErrHelp {
 		printAnalyzeHelp(stdout)
 		return 0
 	}
 	if err != nil {
-		return fail(stderr, 2, fmt.Sprintf("некоректні прапорці: %q", err.Error()))
-	}
-	if flags.NArg() != 0 {
-		return fail(stderr, 2, fmt.Sprintf("зайвий аргумент %q", flags.Arg(0)))
+		return fail(stderr, 2, err.Error())
 	}
 
-	provided := make(map[string]bool)
-	flags.Visit(func(f *flag.Flag) {
-		provided[f.Name] = true
-	})
-	if !provided["count"] || !provided["subject"] {
-		return fail(stderr, 2, "потрібні прапорці --count і --subject")
+	data, err := getData(opts, generateData)
+	if err != nil {
+		return fail(stderr, 1, err.Error())
 	}
-	if *count < 5 || *count > 100 {
-		return fail(stderr, 2, "кількість кіл має бути від 5 до 100")
+	// Обидва режими використовують одну перевірку і той самий аналіз.
+	series, err := data.Series()
+	if err != nil {
+		if opts.Mode == "offline" {
+			return fail(stderr, 1, fmt.Sprintf("дані з %q: %v", opts.Input, err))
+		}
+		return fail(stderr, 1, err.Error())
 	}
-	driver := strings.TrimSpace(*subject)
-	if driver == "" {
-		return fail(stderr, 2, "ім'я або ідентифікатор пілота не може бути порожнім")
+	result, err := series.Analyze()
+	if err != nil {
+		return fail(stderr, 1, err.Error())
 	}
-	if utf8.RuneCountInString(driver) > 100 {
-		return fail(stderr, 2, "ім'я або ідентифікатор пілота має містити до 100 символів")
+	if err := saveResults(opts, data, result); err != nil {
+		return fail(stderr, 1, err.Error())
 	}
-	for _, symbol := range driver {
-		if unicode.IsControl(symbol) {
-			return fail(stderr, 2, "ім'я пілота не може містити керівні символи")
+	printReport(stdout, result, !opts.NoColor)
+	return 0
+}
+
+// У тесті замість генератора передаємо функцію, що рахує виклики.
+func getData(opts options, generate func(options) (dataset.Dataset, error)) (dataset.Dataset, error) {
+	if opts.Mode == "offline" {
+		return dataset.ReadFile(opts.Input)
+	}
+	return generate(opts)
+}
+
+func generateData(opts options) (dataset.Dataset, error) {
+	var values []int
+	var err error
+	if opts.Seed != nil {
+		values, err = f1laps.GenerateWithSeed(opts.Count, opts.Driver, *opts.Seed)
+	} else {
+		values, err = f1laps.Generate(opts.Count, opts.Driver)
+	}
+	if err != nil {
+		return dataset.Dataset{}, fmt.Errorf("помилка генератора: %w", err)
+	}
+	if len(values) != opts.Count {
+		return dataset.Dataset{}, fmt.Errorf("генератор повернув неправильну кількість кіл")
+	}
+	return dataset.Dataset{
+		SchemaVersion: dataset.SchemaVersion,
+		Variant:       dataset.Variant,
+		Driver:        opts.Driver,
+		Unit:          "ms",
+		Source:        "generator",
+		ObtainedAt:    time.Now().UTC().Format(time.RFC3339),
+		Seed:          opts.Seed,
+		Values:        values,
+	}, nil
+}
+
+func saveResults(opts options, data dataset.Dataset, result analyzer.Report) error {
+	// Обидва файли спочатку готуємо в пам'яті.
+	var jsonBytes, htmlBytes []byte
+	var err error
+	if opts.Save != "" {
+		jsonBytes, err = json.MarshalIndent(data, "", "  ")
+		if err != nil {
+			return fmt.Errorf("підготовка JSON: %w", err)
 		}
 	}
-
-	var values []int
-	if provided["seed"] {
-		values, err = f1laps.GenerateWithSeed(*count, driver, *seed)
-	} else {
-		values, err = f1laps.Generate(*count, driver)
+	if opts.Report != "" {
+		htmlBytes, err = report.Render(data, result, opts.Mode, time.Now())
+		if err != nil {
+			return fmt.Errorf("підготовка HTML: %w", err)
+		}
 	}
-	if err != nil {
-		return fail(stderr, 1, fmt.Sprintf("помилка генератора: %q", err.Error()))
+	if opts.Save != "" {
+		if err := dataset.WriteNew(opts.Save, jsonBytes); err != nil {
+			return err
+		}
 	}
-	if len(values) != *count {
-		return fail(stderr, 1, "генератор повернув неправильну кількість кіл")
+	if opts.Report != "" {
+		if err := dataset.WriteNew(opts.Report, htmlBytes); err != nil {
+			if opts.Save != "" {
+				return fmt.Errorf("JSON уже збережено у %q, запис HTML не вдався: %w", opts.Save, err)
+			}
+			return err
+		}
 	}
-
-	series, err := analyzer.NewLapSeries(driver, values)
-	if err != nil {
-		return fail(stderr, 1, err.Error())
-	}
-	report, err := series.Analyze()
-	if err != nil {
-		return fail(stderr, 1, err.Error())
-	}
-	printReport(stdout, report, !*noColor)
-	return 0
+	return nil
 }
 
 func fail(out io.Writer, code int, message string) int {
@@ -143,10 +167,10 @@ func printReport(out io.Writer, report analyzer.Report, useColor bool) {
 		fmt.Fprintf(out, "%d. %s\n", i+1, paint(line, category, useColor))
 	}
 
-	fmt.Fprintf(out, "\nСумарний час: %s\n", analyzer.LapTime(report.Stats.Sum).Clock())
+	fmt.Fprintf(out, "\nСумарний час: %s (%d мс)\n", analyzer.FormatDuration(report.Stats.Sum), report.Stats.Sum)
 	fmt.Fprintf(out, "Найшвидше коло: %s\n", report.Stats.Min.Clock())
 	fmt.Fprintf(out, "Найповільніше коло: %s\n", report.Stats.Max.Clock())
-	fmt.Fprintf(out, "Середній час: %s\n", analyzer.LapTime(report.Stats.Average).Clock())
+	fmt.Fprintf(out, "Середній час: %s (%.2f мс)\n", analyzer.FormatDuration(int(report.Stats.Average)), report.Stats.Average)
 
 	fmt.Fprintln(out, "\nКількість кіл за категоріями")
 	for _, category := range report.Categories {

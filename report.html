@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Час кола у Формулі-1</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f2f4f7;
+      color: #171e30;
+      font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main { width: min(1120px, 94%); margin: 32px auto; }
+    header {
+      position: relative;
+      overflow: hidden;
+      background: #141b2c;
+      color: white;
+      padding: 28px 32px;
+      border-radius: 14px 14px 0 0;
+      border-bottom: 5px solid #ec3445;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 6%;
+      width: 150px;
+      height: 100%;
+      transform: skew(-28deg);
+      background: repeating-linear-gradient(90deg, #273249 0 18px, transparent 18px 28px);
+    }
+    header p, h1 { position: relative; z-index: 1; margin: 0; overflow-wrap: anywhere; }
+    .meta { font-weight: 600; font-size: 14px; color: #d5ddeb; }
+    h1 { font-size: clamp(26px, 4vw, 42px); letter-spacing: -.035em; line-height: 1.15; margin: 10px 0; }
+    .driver { font-size: 19px; }
+    .stats, .columns, .details { display: grid; gap: 18px; }
+    .stats { background: white; grid-template-columns: repeat(4, 1fr); padding: 22px 30px; border-radius: 0 0 14px 14px; }
+    .stats div { border-left: 3px solid #e0e5ee; padding-left: 14px; }
+    .stats div:first-child { border-color: #e5283e; }
+    .stats strong { display: block; font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -.03em; }
+    small, .explain, dt { color: #536075; font-size: 14px; }
+    .columns { grid-template-columns: 1.45fr 1fr; align-items: start; margin-top: 18px; }
+    section { min-width: 0; border-radius: 14px; padding: 22px 24px; background: white; }
+    aside { min-width: 0; }
+    aside section + section, footer { margin-top: 18px; }
+    h2 { font-size: 20px; line-height: 1.3; margin: 0 0 15px; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th { color: #435169; font-size: 14px; font-weight: 600; }
+    th, td { padding: 10px 6px; border-bottom: 1px solid #e3e7ee; }
+    .laps tr:last-child td { border: 0; }
+    .laps td:nth-child(2) { font-weight: 650; }
+    .laps td:first-child { color: #58667c; }
+    .number { text-align: right; }
+    .categories td:last-child { font-weight: bold; }
+    progress { display: block; width: 100%; height: 9px; accent-color: #344b80; }
+    .bar { width: 33%; }
+    .explain { margin: 15px 0 0; }
+    .details { margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    dd { margin: 2px 0 0; overflow-wrap: anywhere; font-weight: 600; }
+    footer { padding: 2px 4px; }
+    @media (max-width: 900px) {
+      .columns { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header::after { display: none; }
+    }
+    @media (max-width: 520px) {
+      main { margin: 12px auto; }
+      header, section, .stats { padding: 16px 12px; }
+      .stats { gap: 12px 4px; }
+      .stats div { padding-left: 7px; font-size: 14px; }
+      .stats strong { font-size: 18px; }
+      .stats small { font-size: 13px; }
+      th, td { font-size: 13px; padding: 9px 3px; }
+      .details { grid-template-columns: 1fr; gap: 10px; }
+      .bar { width: 25%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="meta">Варіант 17 &nbsp; / &nbsp; Режим offline &nbsp; / &nbsp; Кількість кіл — 5</p>
+      <h1>Час кола у Формулі-1</h1>
+      <p class="driver">Пілот — <strong>Max</strong></p>
+    </header>
+    <div class="stats">
+      <div>Найшвидше коло<strong>01:14.820</strong><small>74820 мс</small></div>
+      <div>Найповільніше коло<strong>02:31.230</strong><small>151230 мс</small></div>
+      <div>Середній час<strong>102778.00 мс</strong><small>Сума / кількість кіл</small></div>
+      <div>Сумарний час<strong>08:33.890</strong><small>513890 мс</small></div>
+    </div>
+    <div class="columns">
+      <section>
+        <h2>Час кожного кола</h2>
+        <table class="laps">
+          <thead><tr><th scope="col">Коло</th><th scope="col">Час</th><th scope="col">Час, мс</th><th scope="col">Категорія</th></tr></thead>
+          <tbody>
+            
+            <tr><td>1</td><td>01:29.540</td><td>89540</td><td>Швидке</td></tr>
+            
+            <tr><td>2</td><td>01:48.760</td><td>108760</td><td>Середнє</td></tr>
+            
+            <tr><td>3</td><td>01:14.820</td><td>74820</td><td>Дуже швидке</td></tr>
+            
+            <tr><td>4</td><td>02:31.230</td><td>151230</td><td>Повільне</td></tr>
+            
+            <tr><td>5</td><td>01:29.540</td><td>89540</td><td>Швидке</td></tr>
+            
+          </tbody>
+        </table>
+        <p class="explain">Кола подано в початковому порядку. У записі хв:сс.мс після крапки стоять три цифри мілісекунд. Чим менший час, тим швидше коло.</p>
+      </section>
+      <aside>
+        <section>
+          <h2>Розподіл кіл</h2>
+          <table class="categories">
+            <thead><tr><th scope="col">Категорія</th><th scope="col">Частка</th><th scope="col" class="number">Кіл</th></tr></thead>
+            <tbody>
+              
+              <tr>
+                <td>Дуже швидке</td>
+                <td class="bar"><progress aria-label="Дуже швидке" value="1" max="5"></progress></td>
+                <td class="number">1</td>
+              </tr>
+              
+              <tr>
+                <td>Швидке</td>
+                <td class="bar"><progress aria-label="Швидке" value="2" max="5"></progress></td>
+                <td class="number">2</td>
+              </tr>
+              
+              <tr>
+                <td>Середнє</td>
+                <td class="bar"><progress aria-label="Середнє" value="1" max="5"></progress></td>
+                <td class="number">1</td>
+              </tr>
+              
+              <tr>
+                <td>Повільне</td>
+                <td class="bar"><progress aria-label="Повільне" value="1" max="5"></progress></td>
+                <td class="number">1</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </section>
+        <section>
+          <h2>Повторюваний час</h2>
+          
+          <table>
+            <thead><tr><th scope="col">Час, мс</th><th scope="col" class="number">Кількість появ</th></tr></thead>
+            <tbody>
+              
+              <tr><td>89540</td><td class="number">2</td></tr>
+              
+            </tbody>
+          </table>
+          <p class="explain">Повторних входжень — 1. Першу появу кожного часу до повторів не зараховано.</p>
+          
+        </section>
+      </aside>
+    </div>
+    <footer>
+      <section>
+        <h2>Дані заїзду</h2>
+        <dl class="details">
+          <div><dt>Джерело даних</dt><dd>Навчальний генератор (generator)</dd></div>
+          <div><dt>Початкове число (seed)</dt><dd>42</dd></div>
+          <div><dt>Дані отримано</dt><dd><time datetime="2026-12-12T16:30:22Z">2026-12-12T16:30:22Z</time></dd></div>
+          <div><dt>Звіт створено</dt><dd><time datetime="2026-12-12T16:30:41Z">2026-12-12T16:30:41Z</time></dd></div>
+        </dl>
+        <p class="explain">Усі значення кіл збережено в цілих мілісекундах. Середнє округлено до двох знаків після крапки тільки для показу. Літера Z позначає час UTC.</p>
+      </section>
+    </footer>
+  </main>
+</body>
+</html>
