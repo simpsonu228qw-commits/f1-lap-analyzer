@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Час кола у Формулі-1</title>
+  <style>
+    body { margin: 2rem auto; padding: 0 1rem; max-width: 56rem; font: 16px/1.5 system-ui, sans-serif; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #ccc; text-align: left; padding: .5rem; }
+  </style>
+</head>
+<body>
+  <h1>Час кола у Формулі-1</h1>
+  <p>Варіант {{.Variant}} · Пілот {{.Result.Driver}} · Режим {{.Mode}}</p>
+  <p>Кіл {{len .Rows}} · Сума {{.Result.Stats.Sum}} мс · Середнє {{printf "%.2f" .Result.Stats.Average}} мс</p>
+  <table>
+    <thead><tr><th>Коло</th><th>Час, мс</th><th>Категорія</th></tr></thead>
+    <tbody>
+      {{range .Rows}}
+      <tr><td>{{.Number}}</td><td>{{printf "%d" .Time}}</td><td>{{.Time.Category}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</body>
+</html>

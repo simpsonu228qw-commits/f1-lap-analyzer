@@ -32,9 +32,14 @@ func (t LapTime) Clock() string {
 	if t > 180000 {
 		return "перевищення часу"
 	}
-	minutes := t / 60000
-	seconds := (t % 60000) / 1000
-	milliseconds := t % 1000
+	return FormatDuration(int(t))
+}
+
+// FormatDuration показує також суму заїзду, яка може перевищити три хвилини.
+func FormatDuration(ms int) string {
+	minutes := ms / 60000
+	seconds := (ms % 60000) / 1000
+	milliseconds := ms % 1000
 	return fmt.Sprintf("%02d:%02d.%03d", minutes, seconds, milliseconds)
 }
 
