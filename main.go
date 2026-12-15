@@ -27,7 +27,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		args = args[1:]
 	}
 	if len(args) == 0 {
-		return fail(stderr, 2, "вкажіть команду analyze, help або version")
+		return fail(stderr, 2, "вкажіть команду analyze, export-laps, help або version")
 	}
 
 	switch args[0] {
@@ -36,8 +36,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return fail(stderr, 2, "команда help не приймає додаткових аргументів")
 		}
 		fmt.Fprintln(stdout, appName, "— варіант 17, час кола у Формулі-1")
-		fmt.Fprintln(stdout, "Команди: analyze, help, version")
+		fmt.Fprintln(stdout, "Команди: analyze, export-laps, help, version")
 		printAnalyzeHelp(stdout)
+		printExportLapsHelp(stdout)
 	case "version":
 		if len(args) != 1 {
 			return fail(stderr, 2, "команда version не приймає додаткових аргументів")
@@ -45,6 +46,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, appName, appVersion)
 	case "analyze":
 		return runAnalyze(args[1:], stdout, stderr)
+	case "export-laps":
+		return runExportLaps(args[1:], stdout, stderr)
 	default:
 		return fail(stderr, 2, fmt.Sprintf("невідома команда %q", args[0]))
 	}

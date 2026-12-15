@@ -1,0 +1,32 @@
+[
+  {
+    "driver": "Max",
+    "index": 1,
+    "milliseconds": 89540,
+    "formatted": "1:29.540"
+  },
+  {
+    "driver": "Max",
+    "index": 2,
+    "milliseconds": 108760,
+    "formatted": "1:48.760"
+  },
+  {
+    "driver": "Max",
+    "index": 3,
+    "milliseconds": 74820,
+    "formatted": "1:14.820"
+  },
+  {
+    "driver": "Max",
+    "index": 4,
+    "milliseconds": 151230,
+    "formatted": "2:31.230"
+  },
+  {
+    "driver": "Max",
+    "index": 5,
+    "milliseconds": 89540,
+    "formatted": "1:29.540"
+  }
+]
