@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/simpsonu228qw-commits/f1-lap-analyzer/dataset"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer/dataset"
 )
 
 func execute(t *testing.T, want int, args ...string) string {
@@ -80,7 +80,7 @@ func TestOfflineSkipsGenerator(t *testing.T) {
 }
 
 func TestInvalidLapFromFile(t *testing.T) {
-	message := execute(t, 1, "analyze", "--mode", "offline", "--input", "testdata/invalid.json")
+	message := execute(t, 1, "analyze", "--mode", "offline", "--input", "analyzer/testdata/invalid.json")
 	if !strings.Contains(message, "60000") || !strings.Contains(message, "invalid.json") {
 		t.Fatal("потрібен шлях і допустимий діапазон часу", message)
 	}

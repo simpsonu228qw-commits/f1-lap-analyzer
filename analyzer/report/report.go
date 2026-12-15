@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer"
-	"github.com/simpsonu228qw-commits/f1-lap-analyzer/dataset"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer/dataset"
 )
 
 // Go додає текст шаблону до програми під час збирання.

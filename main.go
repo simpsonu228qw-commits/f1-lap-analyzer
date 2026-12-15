@@ -10,8 +10,8 @@ import (
 
 	"github.com/compilyator/VNTU_GoLang/labs/Lab2Data/f1laps"
 	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer"
-	"github.com/simpsonu228qw-commits/f1-lap-analyzer/dataset"
-	"github.com/simpsonu228qw-commits/f1-lap-analyzer/report"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer/dataset"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer/report"
 )
 
 const appName = "f1-lap-analyzer"

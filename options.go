@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/simpsonu228qw-commits/f1-lap-analyzer/dataset"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer/dataset"
 )
 
 type options struct {

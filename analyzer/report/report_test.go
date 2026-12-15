@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/simpsonu228qw-commits/f1-lap-analyzer/dataset"
+	"github.com/simpsonu228qw-commits/f1-lap-analyzer/analyzer/dataset"
 )
 
 func exampleHTML(t *testing.T, driver string, values []int) string {
